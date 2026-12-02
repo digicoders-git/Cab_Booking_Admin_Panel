@@ -34,3 +34,21 @@ export const deleteRentalPackage = async (id) => {
     const res = await http.delete(`/api/rentals/package/${id}`);
     return res.data;
 };
+
+export const getActiveRentalPackages = async () => {
+    try {
+        const res = await http.get("/api/rentals/packages");
+        return res.data;
+    } catch (err) {
+        return err.response?.data || { success: false, message: "Failed to fetch rental packages" };
+    }
+};
+
+export const bookRentalForUser = async (data) => {
+    try {
+        const res = await http.post("/api/rentals/book", data);
+        return res.data;
+    } catch (err) {
+        return err.response?.data || { success: false, message: "Network Error" };
+    }
+};

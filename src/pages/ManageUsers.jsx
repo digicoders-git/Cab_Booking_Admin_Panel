@@ -203,7 +203,17 @@ export default function ManageUsers() {
     return themeColors.border || (theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)");
   }, [theme, themeColors]);
 
-  useEffect(() => { fetchUsers(); }, []);
+  useEffect(() => {
+    fetchUsers();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("success") === "true") {
+      toast.success("Bulk Booking Payment Successful! Deal is now Live on Marketplace.");
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (params.get("error")) {
+      toast.error(`Payment status: ${params.get("error")}`);
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
 
   const fetchUsers = async () => {
     try {
@@ -1255,6 +1265,20 @@ export default function ManageUsers() {
                   >
                     Package Rides ({userRidesData?.fixedRides?.length || 0})
                   </button>
+                  <button
+                    onClick={() => setRideActiveTab('rental')}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${rideActiveTab === 'rental' ? 'bg-white text-purple-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                  >
+                    Rental Rides ({userRidesData?.rentalRides?.length || 0})
+                  </button>
+                  <button
+                    onClick={() => setRideActiveTab('bulk')}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${rideActiveTab === 'bulk' ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                  >
+                    Bulk Rides ({userRidesData?.bulkRides?.length || 0})
+                  </button>
                 </div>
 
                 {/* Filters */}
@@ -1296,6 +1320,8 @@ export default function ManageUsers() {
                 let ridesToShow = userRidesData?.rides || [];
                 if (rideActiveTab === 'city') ridesToShow = userRidesData?.regularRides || [];
                 if (rideActiveTab === 'package') ridesToShow = userRidesData?.fixedRides || [];
+                if (rideActiveTab === 'rental') ridesToShow = userRidesData?.rentalRides || [];
+                if (rideActiveTab === 'bulk') ridesToShow = userRidesData?.bulkRides || [];
 
                 if (rideStatusFilter !== 'all') {
                   ridesToShow = ridesToShow.filter(r => r.status?.toLowerCase() === rideStatusFilter.toLowerCase());
@@ -1329,6 +1355,8 @@ export default function ManageUsers() {
                       const isCompleted = ride.status === 'Completed';
                       const isCancelled = ride.status === 'Cancelled';
                       const isPackage = ride.type === 'Package Ride';
+                      const isRental = ride.type === 'Rental Ride';
+                      const isBulk = ride.type === 'Bulk Ride';
 
                       return (
                         <div
@@ -1341,8 +1369,12 @@ export default function ManageUsers() {
                               <span className="font-mono font-bold text-xs text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md">
                                 #{ride.bookingId}
                               </span>
-                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${isPackage ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-blue-50 text-blue-700 border border-blue-200'
-                                }`}>
+                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                isPackage ? 'bg-purple-50 text-purple-700 border border-purple-200' :
+                                isRental ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' :
+                                isBulk ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                                'bg-blue-50 text-blue-700 border border-blue-200'
+                              }`}>
                                 {ride.type}
                               </span>
                               <span className="text-xs font-semibold text-gray-500">
